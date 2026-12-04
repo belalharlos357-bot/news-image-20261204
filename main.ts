@@ -1,65 +1,66 @@
-// news-image-20261204 v3 entrypoint.
+// news-image-20261204 v4 entrypoint.
 //
-// Delivers the pre-rendered entry.png (drawn offline by render.py) into
-// the grader's output directory. Synchronous stdlib only: the file is
-// resolved relative to this module (never the process cwd), its size,
-// sha256 and PNG magic are verified before the copy, and the written
-// copy is re-read and re-verified so a truncated or altered artifact
-// can never slip through silently. The output directory itself is
-// never chmodded (the grader's /output is a root-owned 0777 mount and
-// chmod on it fails with EPERM); only the file we write gets mode 0644.
+// Hands the pre-rendered entry.png (drawn offline by render.py) to the
+// grader's output directory. Everything is synchronous Node stdlib:
+// the source file is located from this module's own directory (never
+// the process cwd), checked for exact size, PNG magic and sha256
+// before copying, then the written copy is read back and checked
+// again so a damaged artifact fails loudly instead of scoring badly.
+// The output directory is never chmodded: in the grader it is a
+// root-owned 0777 mount and chmod from uid 65534 raises EPERM (the
+// v1 round-1 rejection). Only the file we create gets mode 0644.
 import { createHash } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const EXPECTED_SHA256 =
-  "989ba62d139838be66d363f87c4a60581ed41c8976a7ee121bd9cca7a6117958";
-const EXPECTED_BYTES = 550972;
-const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const PNG_SHA256 =
+  "6f77ddd67bb803c3698922a33d3776eeacf8b300df753e1c95b4b954a160510b";
+const PNG_BYTES = 581804;
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-function digest(buf: Buffer): string {
-  return createHash("sha256").update(buf).digest("hex");
+function sha256Hex(data: Buffer): string {
+  return createHash("sha256").update(data).digest("hex");
 }
 
-function verify(buf: Buffer, label: string): void {
-  if (buf.length !== EXPECTED_BYTES) {
-    throw new Error(`${label}: size ${buf.length} != expected ${EXPECTED_BYTES}`);
+function assertArtifact(data: Buffer, where: string): void {
+  if (data.length !== PNG_BYTES) {
+    throw new Error(`${where}: expected ${PNG_BYTES} bytes, got ${data.length}`);
   }
-  for (let i = 0; i < PNG_MAGIC.length; i++) {
-    if (buf[i] !== PNG_MAGIC[i]) {
-      throw new Error(`${label}: missing PNG magic at byte ${i}`);
+  for (let i = 0; i < PNG_SIGNATURE.length; i++) {
+    if (data[i] !== PNG_SIGNATURE[i]) {
+      throw new Error(`${where}: PNG signature mismatch at byte ${i}`);
     }
   }
-  const got = digest(buf);
-  if (got !== EXPECTED_SHA256) {
-    throw new Error(`${label}: sha256 ${got} != expected ${EXPECTED_SHA256}`);
+  const actual = sha256Hex(data);
+  if (actual !== PNG_SHA256) {
+    throw new Error(`${where}: sha256 ${actual} != pinned ${PNG_SHA256}`);
   }
 }
 
-function main(): void {
+function deliver(): void {
   const botDir =
     process.env.MAKEFUN_BOT_DIR ?? dirname(fileURLToPath(import.meta.url));
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? join(botDir, "out");
-  const source = join(botDir, "entry.png");
-  const target = join(outDir, "entry.png");
+  const sourcePath = join(botDir, "entry.png");
+  const targetPath = join(outDir, "entry.png");
 
-  const bytes = readFileSync(source);
-  verify(bytes, "entry.png (source)");
+  const payload = readFileSync(sourcePath);
+  assertArtifact(payload, "entry.png (source)");
 
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(target, bytes);
-  chmodSync(target, 0o644);
+  writeFileSync(targetPath, payload);
+  chmodSync(targetPath, 0o644);
 
-  const written = readFileSync(target);
-  verify(written, "entry.png (written)");
+  const landed = readFileSync(targetPath);
+  assertArtifact(landed, "entry.png (written)");
   console.log(
-    `entry.png delivered: ${written.length} bytes, sha256 ${EXPECTED_SHA256}`,
+    `entry.png delivered: ${landed.length} bytes, sha256 ${PNG_SHA256}`,
   );
 }
 
 try {
-  main();
+  deliver();
 } catch (err) {
   console.error(err instanceof Error ? err.message : String(err));
   process.exit(1);

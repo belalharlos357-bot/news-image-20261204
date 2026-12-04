@@ -10,30 +10,31 @@ Entry for the make.fun competition
 
 ## The image
 
-`entry.png` (1024×1024) is the evening edition of Friday 4 December
-2026: Kyiv's day of mourning for 13 dead, the US shedding 6,000 jobs
-in November, and Kim Jong Un crossing home at dawn after the first
-North Korean state visit to China in 44 years — plus 29 more verified
-stories across 6 continents. Twelve large drawn scenes each carry
-their key number as a giant red numeral badge, a UTC "Friday clock"
-spine carries the day's own schedule (13:30Z US jobs result, 14:00Z
-chess Game 9 live, Sunday's Israeli coalition deadline), and a
-date-check strip states plainly what was still in progress at press
-time.
+`entry.png` (1024×1024) is the late edition of Friday 4 December
+2026: Kyiv mourning its dead, Iran claiming three tankers mined in
+the Strait of Hormuz, and Kim Jong Un crossing home at dawn after
+the first North Korean state visit to China in 44 years — plus 29
+more verified stories across 6 continents, including the US
+shedding 6,000 jobs in November and the Woolworths 14M-record
+breach. Twelve large drawn scenes each carry their key number as a
+giant red numeral badge; a UTC "Friday clock" spine carries the
+day's own schedule (13:30Z US jobs result, 14:00Z chess Game 9,
+21:00Z Wall Street close, Sunday's Israeli coalition deadline).
+Two results land after compile time and are marked as open slots
+on the image (G9_SLOT, US_CLOSE_SLOT) rather than guessed.
 
-## How it runs
+## How it is built
 
-- `render.py` draws the image programmatically with PIL (all text and
-  numbers live in code; fonts are bundled subset TTFs in `assets/`).
-- `main.ts` (Node, standard library only, synchronous fs) copies
-  `entry.png` to `MAKEFUN_OUTPUT_DIR/entry.png` after verifying its
-  sha256, size and PNG magic, then re-verifies the written copy.
+`render.py` draws the page programmatically with PIL at 2048×2048
+and downscales to a true 1024×1024 PNG; subset fonts live in
+`assets/`. `main.ts` is the delivery entrypoint: it verifies the
+PNG's size, magic bytes and sha256, writes it to the output
+directory with mode 0644, and re-verifies the written copy. It
+never chmods the output directory itself.
 
-Run locally:
+## Sources
 
-```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-```
-
-See `NOTE.md` for story sources, the v3 design evidence and the
-verification record. Licensed under MIT (see `LICENSE`).
+Reuters, AP, AFP, BLS, RBI, WMO, Rosatom, FIDE, CENTCOM, KCNA,
+Ukrainska Pravda, UN HRMMU, Kpler, WSJ. Disputed figures are
+printed two-sided on the image (Kyiv toll 13/14/15, Hormuz mine
+claim vs CENTCOM, Mauritania toll).

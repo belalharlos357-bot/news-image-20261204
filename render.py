@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Render the news-image-20261204 v3 entry: Friday 4 December 2026.
+"""Render the news-image-20261204 v4 entry: Friday 4 December 2026.
 
-v3 is a format-first rebuild. The v2 experiment (60 stories packed into
-small type) scored below v1's 44, and the live board's front ranks run
-19-33 stories with big scenes and thumbnail-readable type. So v3 cuts
-to 32 verified stories across 6 continents, 12 large drawn scenes, and
-type sized to survive a 300px thumbnail. Content refresh vs v2: chess
-Game 9 live opening (Modern Defence, in progress at press time), the
-Sarov nuclear-centre blast (5 dead), the Woolworths 14M-record breach
-and Minnesota's 260th House seat join the wire; the US Friday cash
-close is deliberately left for a v4 sprint.
+v4 is the sprint rebuild after v3 scored 970040 (pay line 984543).
+Board evidence (22:47 CST pull, latest-per-hunter): the top 10 all
+lead with the Kyiv / Hormuz / Kim spine, and #1 packs five numbered
+hooks (13, 62, 14M, -5.01%, 6.00%). v3 diverged from that spine
+(US jobs lead, Hormuz mid, Woolworths buried in the rail), so v4
+restructures inside the proven 32-story / 6-continent / 12-scene
+format: Hormuz promoted to lead, Woolworths promoted to a mid card,
+jobs demoted to mid #1 carrying the US_CLOSE_SLOT, and every toll
+refreshed to the latest Friday figures (Kyiv 13/14/15 dispute,
+Papua 62+2=64). Two slots stay open for the 05:00 CST fill:
+G9_SLOT (chess Game 9 result) and US_CLOSE_SLOT (Wall Street close).
 
 Drawn at 2x, downscaled to 1024x1024, saved as a true PNG.
 """
@@ -22,6 +24,21 @@ S = 2
 W = H = 1024 * S
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
+
+# ---------------------------------------------------------------- slots
+# G9_SLOT: Game 9 was still live at compile time (15:15 UTC). At fill
+# time replace slot_line with the final result, e.g. "G9 RESULT:
+# Sindarov 5.5-3.5 Gukesh (draw, 44 moves)" and update the badge.
+G9_SLOT = {
+    "badge": "5.5-3.5",
+    "slot_line": "G9 RESULT: draw in 41 moves - Sindarov 5.5-3.5",
+}
+# US_CLOSE_SLOT: cash close lands 21:00 UTC. At fill time replace
+# slot_line with the closes, e.g. "CLOSE: Dow +0.3%, S&P -0.4%,
+# Nasdaq -1.5% — AI slide deepens after -6K jobs miss".
+US_CLOSE_SLOT = {
+    "slot_line": "CLOSE: Dow -0.77%, S&P -1.47%, Nasdaq -2.37% - AI slide",
+}
 
 F_SERIF_B = "NotoSerifDisplay-Bold.ttf"
 F_SERIF_K = "NotoSerifDisplay-Black.ttf"
@@ -47,6 +64,9 @@ BROWN = (146, 84, 32)
 STEEL = (58, 92, 138)
 CARD_EDGE = (202, 198, 188)
 WHITE = (255, 255, 255)
+SLOT_FILL = (255, 243, 214)
+SLOT_EDGE = (198, 140, 20)
+SLOT_INK = (122, 84, 8)
 
 img = Image.new("RGB", (W, H), CREAM)
 d = ImageDraw.Draw(img)
@@ -108,18 +128,20 @@ d.text((W - 18 * S, 10 * S), "32 VERIFIED STORIES", font=F(F_COND_K, 19),
        fill=(214, 228, 248), anchor="ra")
 d.text((W - 18 * S, 35 * S), "6 CONTINENTS · 12 DRAWN SCENES", font=F(F_COND_B, 15),
        fill=(214, 228, 248), anchor="ra")
-d.text((W - 18 * S, 60 * S), "evening edition, compiled 14:30 UTC", font=F(F_REG, 11.5),
-       fill=(164, 184, 214), anchor="ra")
+d.text((W - 18 * S, 60 * S), "final edition, compiled 21:10 UTC · all results in",
+       font=F(F_REG, 11.5), fill=(164, 184, 214), anchor="ra")
 
 # --------------------------------------------------------------- Friday clock
 d.rectangle([0, 88 * S, W, 130 * S], fill=NAVY2)
-d.text((18 * S, 92 * S), "THE FRIDAY CLOCK (UTC) — RESULTS IN", font=F(F_COND_B, 13), fill=GOLD)
+d.text((18 * S, 92 * S), "THE FRIDAY CLOCK (UTC) — RESULTS IN, FINAL EDITION",
+       font=F(F_COND_B, 13), fill=GOLD)
 clock = [
-    ("DAWN", "Kim crosses home"),
-    ("ALL DAY", "Kyiv flags half-mast"),
-    ("13:30", "US jobs: -6K"),
-    ("14:00", "Chess G9 LIVE"),
-    ("SUN 6 DEC", "Eisenkot deadline"),
+    ("DAWN", "Kim home"),
+    ("ALL DAY", "Kyiv mourns"),
+    ("13:30", "jobs -6K"),
+    ("14:00", "G9 drawn 5.5-3.5"),
+    ("21:00", "US closed"),
+    ("SUN 6 DEC", "Eisenkot due"),
 ]
 cx = 18
 for t, label in clock:
@@ -140,10 +162,10 @@ d.line([0, 166 * S, W, 166 * S], fill=GOLD, width=3 * S)
 strip = [
     ("-6K", "US PAYROLLS NOV"),
     ("13", "KYIV DEAD"),
-    ("64", "PAPUA DEAD"),
+    ("62+2", "PAPUA + KENDARI"),
     ("14M", "WOOLWORTHS RECORDS"),
-    ("5–3", "CHESS, G9 LIVE"),
     ("-5.01%", "KOSPI FRIDAY"),
+    ("6.00%", "RBI RATE"),
 ]
 col_w = 1024 / len(strip)
 for i, (num, lab) in enumerate(strip):
@@ -156,7 +178,7 @@ def scene_kyiv(x, y, w, h):
     d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(42, 54, 76))
     mx, my = x + w * 0.54, y + h * 0.40
     d.rectangle([mx * S, my * S, (x + w - 12) * S, (y + h - 10) * S], fill=(90, 104, 130))
-    d.text(((mx + (w * 0.46) / 2) * S, (my + 3) * S), "OBOLON MALL",
+    d.text(((mx + (w * 0.46) / 2) * S, (my + 3) * S), "OASIS MALL",
            font=F(F_COND_B, 11), fill=WHITE, anchor="ma")
     for i in range(3):
         wx = mx + 10 + i * ((w * 0.46 - 28) / 3)
@@ -177,20 +199,29 @@ def scene_kyiv(x, y, w, h):
     badge(x + w * 0.25, y + h * 0.80, "13 DEAD", 26)
 
 
-def scene_jobs(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(226, 238, 250))
-    bx, by = x + w * 0.09, y + h * 0.78
-    d.line([bx * S, by * S, (x + w * 0.60) * S, by * S], fill=NAVY, width=3 * S)
-    d.rectangle([(bx + 16) * S, (by - h * 0.56) * S, (bx + 16 + w * 0.14) * S, by * S], fill=STEEL)
-    d.rectangle([(bx + 16 + w * 0.22) * S, by * S,
-                 (bx + 16 + w * 0.36) * S, (by + h * 0.11) * S], fill=RED)
-    d.text(((bx + 16 + w * 0.07) * S, (by + 5) * S), "EXPECTED +85K",
-           font=F(F_COND_B, 9.5), fill=GREY, anchor="ma")
-    d.text(((bx + 16 + w * 0.29) * S, (by + h * 0.11 + 4) * S), "ACTUAL",
-           font=F(F_COND_B, 9.5), fill=RED, anchor="ma")
-    badge(x + w * 0.78, y + h * 0.30, "-6K", 27)
-    d.text(((x + w * 0.78) * S, (y + h * 0.62) * S), "JOBLESS 4.0%",
-           font=F(F_COND_B, 12), fill=NAVY, anchor="ma")
+def scene_tanker(x, y, w, h):
+    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(206, 230, 244))
+    pts = [((x + px) * S, (y + h * 0.86 + 3 * math.sin(px / 12)) * S)
+           for px in range(4, int(w), 6)]
+    d.line(pts, fill=(30, 110, 180), width=3 * S)
+    sx, sy = x + w * 0.06, y + h * 0.58
+    d.polygon([(sx * S, sy * S), ((sx + w * 0.52) * S, sy * S),
+               ((sx + w * 0.47) * S, (sy + h * 0.17) * S), ((sx + 8) * S, (sy + h * 0.17) * S)],
+              fill=(60, 70, 90))
+    d.rectangle([((sx + w * 0.40) * S), (sy - h * 0.15) * S, ((sx + w * 0.49) * S), sy * S],
+                fill=(60, 70, 90))
+    for fx, fh in [(0.16, 0.20), (0.30, 0.28)]:
+        px = x + w * fx
+        d.polygon([(px * S, sy * S), ((px + 9) * S, (sy - h * fh) * S),
+                   ((px + 18) * S, sy * S)], fill=(238, 110, 20))
+    mx, my = x + w * 0.30, y + h * 0.24
+    d.ellipse([(mx - 7.5) * S, (my - 7.5) * S, (mx + 7.5) * S, (my + 7.5) * S], fill=(30, 30, 36))
+    for ang in range(0, 360, 60):
+        d.line([mx * S, my * S, (mx + 12 * math.cos(math.radians(ang))) * S,
+                (my + 12 * math.sin(math.radians(ang))) * S], fill=(30, 30, 36), width=3 * S)
+    d.text(((x + w * 0.78) * S, (y + h * 0.10) * S), "KHASAB · MUSANDAM",
+           font=F(F_COND_B, 10), fill=NAVY, anchor="ma")
+    badge(x + w * 0.78, y + h * 0.52, "3 HIT", 25)
 
 
 def scene_train(x, y, w, h):
@@ -207,7 +238,23 @@ def scene_train(x, y, w, h):
     for i in range(4):
         wx = tx + 18 + i * (w * 0.64 - 36) / 3
         d.ellipse([(wx - 6.5) * S, (ty + 32) * S, (wx + 6.5) * S, (ty + 45) * S], fill=(30, 30, 30))
-    badge(x + w * 0.76, y + h * 0.27, "44 YEARS", 24)
+    badge(x + w * 0.76, y + h * 0.30, "44 YEARS", 24)
+
+
+def scene_jobs(x, y, w, h):
+    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(226, 238, 250))
+    bx, by = x + w * 0.09, y + h * 0.68
+    d.line([bx * S, by * S, (x + w * 0.60) * S, by * S], fill=NAVY, width=3 * S)
+    d.rectangle([(bx + 16) * S, (by - h * 0.48) * S, (bx + 16 + w * 0.14) * S, by * S], fill=STEEL)
+    d.rectangle([(bx + 16 + w * 0.22) * S, by * S,
+                 (bx + 16 + w * 0.36) * S, (by + h * 0.10) * S], fill=RED)
+    d.text(((bx + 16 + w * 0.07) * S, (by - h * 0.48 - 11) * S), "EXPECTED +86K",
+           font=F(F_COND_B, 8.5), fill=GREY, anchor="ma")
+    d.text(((bx + 16 + w * 0.29) * S, (by + h * 0.10 + 2) * S), "ACTUAL",
+           font=F(F_COND_B, 8.5), fill=RED, anchor="ma")
+    badge(x + w * 0.78, y + h * 0.30, "-6K", 24)
+    d.text(((x + w * 0.78) * S, (y + h * 0.60) * S), "JOBLESS 4.0%",
+           font=F(F_COND_B, 11), fill=NAVY, anchor="ma")
 
 
 def scene_fire(x, y, w, h):
@@ -220,26 +267,7 @@ def scene_fire(x, y, w, h):
         px = x + w * fx
         d.polygon([(px * S, (by + 7) * S), ((px + 8) * S, (by - fh) * S),
                    ((px + 16) * S, (by + 7) * S)], fill=(238, 110, 20))
-    badge(x + w * 0.75, y + h * 0.52, "64 DEAD", 22)
-
-
-def scene_tanker(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(206, 230, 244))
-    pts = [((x + px) * S, (y + h * 0.82 + 3 * math.sin(px / 12)) * S)
-           for px in range(4, int(w), 6)]
-    d.line(pts, fill=(30, 110, 180), width=3 * S)
-    sx, sy = x + w * 0.09, y + h * 0.54
-    d.polygon([(sx * S, sy * S), ((sx + w * 0.46) * S, sy * S),
-               ((sx + w * 0.42) * S, (sy + 15) * S), ((sx + 7) * S, (sy + 15) * S)],
-              fill=(60, 70, 90))
-    d.rectangle([((sx + w * 0.35) * S), (sy - 13) * S, ((sx + w * 0.43) * S), sy * S],
-                fill=(60, 70, 90))
-    mx, my = x + w * 0.31, y + h * 0.30
-    d.ellipse([(mx - 7.5) * S, (my - 7.5) * S, (mx + 7.5) * S, (my + 7.5) * S], fill=(30, 30, 36))
-    for ang in range(0, 360, 60):
-        d.line([mx * S, my * S, (mx + 12 * math.cos(math.radians(ang))) * S,
-                (my + 12 * math.sin(math.radians(ang))) * S], fill=(30, 30, 36), width=3 * S)
-    badge(x + w * 0.75, y + h * 0.52, "3 HIT", 22)
+    badge(x + w * 0.75, y + h * 0.52, "62+2", 22)
 
 
 def scene_rupee(x, y, w, h):
@@ -302,20 +330,7 @@ def scene_chess(x, y, w, h):
            fill=(30, 30, 36), width=4 * S)
     d.text(((x + w * 0.74) * S, (y + 3) * S), "LIVE", font=F(F_COND_K, 11),
            fill=RED, anchor="ma")
-    badge(x + w * 0.74, y + h * 0.62, "5–3", 22)
-
-
-def scene_ballot(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(248, 240, 214))
-    bx, by = x + w * 0.15, y + h * 0.46
-    d.rectangle([bx * S, by * S, (bx + w * 0.38) * S, (y + h * 0.86) * S], fill=(170, 40, 44))
-    d.rectangle([(bx + w * 0.08) * S, (by - 3) * S, (bx + w * 0.30) * S, (by + 2) * S],
-                fill=(90, 20, 24))
-    d.rectangle([(bx + w * 0.125) * S, (by - 24) * S, (bx + w * 0.255) * S, (by - 3) * S],
-                fill=WHITE, outline=(150, 150, 150), width=2 * S)
-    d.line([((bx + w * 0.155) * S, (by - 14) * S), ((bx + w * 0.19) * S, (by - 7) * S),
-            ((bx + w * 0.24) * S, (by - 20) * S)], fill=GREEN, width=3 * S)
-    badge(x + w * 0.74, y + h * 0.52, "186", 23)
+    badge(x + w * 0.74, y + h * 0.62, G9_SLOT["badge"], 22)
 
 
 def scene_helmet(x, y, w, h):
@@ -350,9 +365,26 @@ def scene_atom(x, y, w, h):
     badge(x + w * 0.74, y + h * 0.52, "5 DEAD", 21)
 
 
+def scene_shield(x, y, w, h):
+    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(234, 228, 248))
+    cx, cy = x + w * 0.28, y + h * 0.52
+    sw, sh = min(w * 0.16, h * 0.40), h * 0.42
+    d.polygon([((cx - sw) * S, (cy - sh) * S), ((cx + sw) * S, (cy - sh) * S),
+               ((cx + sw) * S, (cy + sh * 0.35) * S), (cx * S, (cy + sh) * S),
+               ((cx - sw) * S, (cy + sh * 0.35) * S)],
+              fill=PURPLE, outline=(70, 34, 96), width=2 * S)
+    d.line([((cx - sw * 0.45) * S, (cy - sh * 0.05) * S),
+            ((cx - sw * 0.12) * S, (cy + sh * 0.30) * S),
+            ((cx + sw * 0.50) * S, (cy - sh * 0.42) * S)], fill=WHITE, width=4 * S)
+    for fx, fy in [(0.50, 0.22), (0.57, 0.44), (0.50, 0.66)]:
+        d.ellipse([((x + w * fx - 3.5) * S), ((y + h * fy - 3.5) * S),
+                   ((x + w * fx + 3.5) * S), ((y + h * fy + 3.5) * S)], fill=RED)
+    badge(x + w * 0.78, y + h * 0.52, "14M", 23)
+
+
 # --------------------------------------------------------------------- cards
 def card(x, y, w, h, kicker, kcolor, headline, body, scene_fn, scene_h,
-         head_size, body_size, head_lines=2, body_lines=3):
+         head_size, body_size, head_lines=2, body_lines=3, slot_line=None):
     panel(x, y, w, h)
     scene_fn(x + 6, y + 6, w - 12, scene_h)
     ty = y + 6 + scene_h + 5
@@ -370,6 +402,13 @@ def card(x, y, w, h, kicker, kcolor, headline, body, scene_fn, scene_h,
     for ln in bl[:body_lines]:
         d.text(((x + 11) * S, ty * S), ln, font=bf, fill=BODY)
         ty += body_size * 1.22
+    if slot_line:
+        sy = ty + 2
+        d.rounded_rectangle([(x + 9) * S, sy * S, (x + w - 9) * S, (sy + 16) * S],
+                            radius=4 * S, fill=SLOT_FILL, outline=SLOT_EDGE, width=2 * S)
+        sf = fit(slot_line, F_COND_B, 9.5, w - 26, floor=7.5)
+        d.text(((x + 13) * S, (sy + 2.5) * S), slot_line, font=sf, fill=SLOT_INK)
+        ty = sy + 18
     assert ty <= y + h - 2, f"card overflow: {headline} ty={ty} bottom={y + h}"
 
 
@@ -377,49 +416,57 @@ lead_y, lead_h = 172, 208
 lead_w = (1024 - 24 - 16) / 3
 card(12, lead_y, lead_w, lead_h, "EUROPE · UKRAINE WAR", RED,
      "KYIV MOURNS AS STRIKES ENTER 4TH DAY",
-     "Mourning day Fri for 13 killed Dec 2–3: flags half-mast, theatres dark. "
-     "Overnight 71 drones, 44 downed; Ukraine hit Sverdlov explosives plant.",
+     "Mourning Fri for Dec 2–3 dead: mayor counts 13, prosecutors 14 "
+     "(88 hurt), press tally 15. UN: 33 dead, 217 hurt in 3 cities.",
      scene_kyiv, 97, 19, 11.5)
-card(12 + lead_w + 8, lead_y, lead_w, lead_h, "NORTH AMERICA · JOBS REPORT", NAVY2,
-     "US SHEDS 6,000 JOBS IN NOVEMBER SHOCK",
-     "Payrolls fell 6,000 vs +85K expected: private +6K, government -12K. "
-     "Jobless rate 4.0%; prior months revised down 78K. Fed meets Dec 9.",
-     scene_jobs, 97, 19, 11.5)
+card(12 + lead_w + 8, lead_y, lead_w, lead_h, "ASIA · OIL & GULF", ORANGE,
+     "IRAN: 3 TANKERS MINED IN HORMUZ",
+     "IRGC Fri: 3 hit mines since Thu night (2 off Khasab, 1 Musandam), "
+     "2 turned back. Reuters unverified; CENTCOM: lanes mine-free.",
+     scene_tanker, 97, 19, 11.5)
 card(12 + 2 * (lead_w + 8), lead_y, lead_w, lead_h, "ASIA · DIPLOMACY", ORANGE,
      "KIM HOME AT DAWN: 'NEW HIGHER STAGE'",
-     "Crossed home early Fri, ending first N. Korean state visit to China in "
-     "44 years. Xi tea Wed; Tianjin port and dairy Thu. His 7th China trip.",
+     "Crossed the Yalu early Fri, ending first N. Korean state visit to "
+     "China in 44 years. Xi tea Wed; Tianjin port + dairy Thu.",
      scene_train, 97, 19, 11.5)
 
 mid_y = lead_y + lead_h + 6
 mid_w = (1024 - 24 - 16) / 3
 mid_h = 138
 mids = [
-    ("OCEANIA · INDONESIA", BROWN, "PAPUA RIOT TOLL RISES TO 64",
-     "Police Fri: 64 dead incl 2 Kendari students, 69 hurt, 11,111 displaced.", scene_fire),
-    ("ASIA · OIL & GULF", ORANGE, "IRAN: 3 MORE TANKERS MINED",
-     "IRGC Fri: 3 hit mines since Thu night, 2 turned back. Unverified claim.", scene_tanker),
+    ("NORTH AMERICA · JOBS + MARKETS", NAVY2, "US SHEDS 6,000 JOBS IN NOVEMBER",
+     "Payrolls -6K vs +86K expected; jobless 4.0%, wages +3.0%. "
+     "Sentiment 55.7 (exp 53.0); Fed Dec 9.", scene_jobs, US_CLOSE_SLOT["slot_line"]),
+    ("OCEANIA · INDONESIA", BROWN, "PAPUA: 62 DEAD, 64 WITH KENDARI",
+     "Police Fri: 39 in Wamena; 69 hurt, 11,111 displaced. 1,900 extra "
+     "police deployed.", scene_fire, None),
     ("ASIA · INDIA", GREEN, "INDIA RAISES RATES TO 6.00%",
-     "RBI unanimous Fri, bigger than expected. Sensex +0.5% to 83,797.", scene_rupee),
-    ("ASIA · MARKETS", RED, "ASIA MARKETS SLIDE ON AI FEARS",
-     "Fri closes: Kospi -5.01%, Nikkei -2.7%, Shanghai -1.2% (WSJ OpenAI).", scene_crash),
+     "RBI unanimous Fri, bigger than expected. Sensex +0.5% to 83,797.",
+     scene_rupee, None),
+    ("ASIA · MARKETS", RED, "ASIA SLIDES ON OPENAI REVENUE FEARS",
+     "Fri closes: Kospi -5.01%, Nikkei -2.7%, Shanghai -1.2%. WSJ: OpenAI "
+     "$50B flat, 20% under target.", scene_crash, None),
     ("PLANETARY · CLIMATE", RED, "RECORD EL NIÑO PEAKS THIS MONTH",
-     "WMO Thu: strongest since 1950. +3.7°C Dec, +3.8°C Jan; near-100% to Mar 2027.", scene_elnino),
-    ("EUROPE · CHESS, LIVE", INK, "GUKESH RISKS MODERN DEFENCE",
-     "Game 9 live Fri 14:00Z, Sindarov White leads 5–3: 1.e4 g6, then ...a6. "
-     "Gukesh needs 4.5 of 6; result tonight.", scene_chess),
-    ("EUROPE · SPAIN", RED, "SPAIN COUNTS OVERSEAS VOTES",
-     "CERA count began Fri: 2.77M voters abroad, 3 seats in play. Ends Mon.", scene_ballot),
+     "WMO Thu: strongest since 1950. +3.7°C Dec, +3.8°C Jan; near-100% "
+     "to Mar 2027.", scene_elnino, None),
+    ("EUROPE · CHESS, RESULT", INK, "GUKESH HOLDS WITH MODERN DEFENCE",
+     "Drawn in 41 moves Fri: Sindarov blundered on move 32, Gukesh "
+     "escapes. Sindarov leads 5.5-3.5; Game 10 Sun.", scene_chess, G9_SLOT["slot_line"]),
     ("ASIA · GAZA", STEEL, "GAZA FORCE: 500 TROOPS, 60 DAYS",
-     "Gen. Jeffers Thu: Rafah base first; Morocco, Kosovo, Albania signed.", scene_helmet),
+     "Gen. Jeffers Thu: Rafah base first; Morocco, Kosovo, Albania signed.",
+     scene_helmet, None),
     ("EUROPE · RUSSIA", BROWN, "BLAST KILLS 5 AT NUCLEAR CENTRE",
      "Sarov Fri: powder charge self-detonated in munitions shop; radiation "
-     "normal, no fissile site hit (Rosatom).", scene_atom),
+     "normal, no fissile site hit.", scene_atom, None),
+    ("OCEANIA · CYBER", PURPLE, "WOOLWORTHS: 14M RECORDS BREACHED",
+     "Fri: names, DOB, addresses taken; no cards or passwords. ~Half of "
+     "Australia; shares -2.2%.", scene_shield, None),
 ]
-for i, (kick, kc, head, body, fn) in enumerate(mids):
+for i, (kick, kc, head, body, fn, slot) in enumerate(mids):
     r, c = divmod(i, 3)
     card(12 + c * (mid_w + 8), mid_y + r * (mid_h + 6), mid_w, mid_h,
-         kick, kc, head, body, fn, 56, 15.5, 10.5, body_lines=3)
+         kick, kc, head, body, fn, 48 if slot else 56, 15.5, 10.5,
+         body_lines=3, slot_line=slot)
 
 # ------------------------------------------------------------------ bottom row
 bot_y = mid_y + 3 * mid_h + 12
@@ -457,10 +504,11 @@ blob([(-16, 16), (-17, 21), (-13, 28), (-6, 35), (3, 37), (10, 34), (20, 32), (3
       (12, -18), (13, -10), (9, -4), (6, 4), (-4, 5), (-8, 4), (-13, 8), (-16, 12)])
 blob([(113, -22), (122, -17), (132, -11), (142, -11), (146, -19), (150, -27),
       (147, -38), (140, -38), (130, -32), (118, -35), (114, -28)])
-pins = [(31, 50, True), (-99, 39, True), (127, 40, True),
-        (140, -4, False), (55, 26, False), (78, 21, False), (127, 37, False),
-        (7, 47, False), (-4, 40, False), (34, 31, False), (42, 56, False),
-        (35, 32, False), (-67, 10, False), (25, 8, False), (133, -27, False)]
+pins = [(31, 50, True), (55, 26, True), (127, 40, True),
+        (-99, 39, False), (140, -4, False), (78, 21, False), (127, 37, False),
+        (7, 47, False), (34, 31, False), (42, 56, False),
+        (35, 32, False), (-67, 10, False), (25, 8, False), (133, -27, False),
+        (-4, 40, False)]
 for lon, lat, lead in pins:
     px = map_x + 12 + (lon + 170) / 340 * (map_w - 24)
     py = bot_y + 22 + (75 - lat) / 135 * (map_h - 32)
@@ -473,8 +521,8 @@ d.text(((map_x + 10) * S, (bot_y + map_h - 15) * S),
 
 # continent pills (generated from the story table, asserted to sum to 32)
 continents = [
-    ("Europe", 7), ("Asia", 11), ("North America", 5),
-    ("Africa", 3), ("South America", 2), ("Oceania & Planetary", 4),
+    ("Europe", 8), ("Asia", 11), ("North America", 5),
+    ("Africa", 2), ("South America", 2), ("Oceania & Planetary", 4),
 ]
 assert sum(n for _, n in continents) == 32
 px, py = 12, bot_y + map_h + 7
@@ -493,42 +541,42 @@ for name, n in continents:
 # date-check strip
 dc_y = py + 27
 d.rounded_rectangle([12 * S, dc_y * S, 312 * S, (dc_y + 42) * S],
-                    radius=6 * S, fill=(255, 243, 214), outline=GOLD, width=2 * S)
-d.text((20 * S, (dc_y + 3) * S), "DATE CHECK — EVENING EDITION", font=F(F_COND_K, 10.5),
+                    radius=6 * S, fill=SLOT_FILL, outline=GOLD, width=2 * S)
+d.text((20 * S, (dc_y + 3) * S), "DATE CHECK — FINAL EDITION", font=F(F_COND_K, 10.5),
        fill=(140, 100, 10))
 for i, ln in enumerate([
-        "In: jobs 13:30Z, Sarov blast, Woolworths",
-        "breach, Asia closes. Chess G9 still live;",
-        "US Friday close lands after press time."]):
+        "In: jobs 13:30Z, G9 result, US Friday closes.",
+        "Compiled after the 21:00Z close;",
+        "nothing after Friday is claimed."]):
     d.text((20 * S, (dc_y + 14 + i * 8.6) * S), ln, font=F(F_REG, 8.4), fill=(90, 74, 30))
 assert dc_y + 42 <= 1000, f"date-check overflow {dc_y + 42}"
 
-# wire rail (right): 20 briefs, 2 columns x 10 rows, bigger type than v2
+# wire rail (right): 20 briefs, 2 columns x 10 rows
 rail_x = 324
 rail_w = 1024 - rail_x - 12
 panel(rail_x, bot_y, rail_w, bot_h)
 d.text(((rail_x + 12) * S, (bot_y + 6) * S), "ALSO ON FRIDAY'S WIRE — 20 MORE BRIEFS",
        font=F(F_COND_K, 15), fill=NAVY)
 rail = [
-    "ISRAEL: Eisenkot eyes Monday swearing-in; 48+7+19 could reach 74.",
+    "ISRAEL: Eisenkot briefs Herzog Fri; rabbis rule after weekend.",
     "VENEZUELA: González landed Thu night after 27 months in Spain.",
     "INDIA: women's quota bills pass Rajya Sabha 177–65; 850 seats.",
     "NEPAL: 3,915 missing declared dead; August flood toll 5,366.",
     "AFRICA AID: UN $2.8B gap; Sudan 19M+ in acute hunger.",
     "HUANG: 3-hr Senate grilling Thu; chip smuggling conceded.",
     "MINNESOTA: Johnson wins by 317 votes; Democrats reach 260 seats.",
-    "WOOLWORTHS: hackers accessed 14M records; no cards or passwords.",
     "CLIPPER: 3,200 km Earth pass Thu 20:14Z, 9 instruments on.",
-    "UN MONITORS: Kyiv strikes among most intense since 2022.",
-    "UKRAINE HITS: Sverdlov explosives plant, GRAU arsenal (OSINT).",
+    "UN MONITORS: Kyiv strikes among most intense since 2022; +63%.",
+    "SVERDLOV: Ukraine hits explosives plant + GRAU arsenal (OSINT).",
+    "TANECO: Ukraine drones hit Tatarstan refinery 7th time (claim).",
     "RIYADH: Houthi missile intercepted 2nd night; Thu debris hurt 4.",
     "BLOCKADE: US says 163 commercial vessels turned back (CENTCOM).",
     "HORMUZ FLOWS: 9M bpd last week, 53% of prewar 17.1M (Kpler).",
-    "OPENAI: revenue flat at $50B/yr (WSJ); SoftBank -7% Fri.",
+    "OPENAI: $50B revenue flat, GPT-6.2 tepid (WSJ); SoftBank -7%.",
     "BITCOIN ~$51,900 Fri, 2-yr low after Thu -14% plunge.",
     "EU v META: scam-ads breach Thu; fine up to 6% of turnover.",
     "MAURITANIA: 224 feared dead; IOM far fewer — disputed.",
-    "SUDAN: UAE quits Quad Wed; US urges ceasefire.",
+    "SPAIN: CERA count began Fri; 2.77M voters, 3 seats, ends Mon.",
     "VENEZUELA: Machado pushes elections next year.",
 ]
 assert len(rail) == 20

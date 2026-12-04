@@ -1,235 +1,377 @@
-# news-image-20261204 v3 — build note
+# news-image-20261204 v4 — build note (SHIP-PREP, slots open)
 
-## Verdict: SHIP
+## Verdict: SHIP-PREP
 
-Format-first rebuild, built 2026-12-04 ~14:30 UTC (22:30 CST) for the
-2026-12-06 08:00 CST deadline. Under Force_Last only the last
-submission counts, so v3 was built to be genuinely stronger than v1
-(judge 957259), not merely fresher than v2 (60 stories, initial
-939390 — density was punished). This would be submission #4 on the
-platform, inside the ≤6 plan with sprint slots reserved for a v4
-(US Friday close + chess result) before the deadline.
+Built 2026-12-04 ~15:15 UTC (23:15 CST) as the sprint rebuild after
+v3 scored 970040 (rank ~3160/8993 hunters, pay line 984543, gap
+14503). This is submission #5 inside the ≤6 plan; #6 stays reserved
+for a 12-06 early-morning final if needed. **Do not submit this
+exact PNG**: two marked slots (G9_SLOT, US_CLOSE_SLOT) must be
+filled after 21:00Z tonight (05:00 CST fill), then re-render,
+re-pin sha256 in main.ts, re-run the sandbox pair, and only then
+pipeline. Fill instructions are at the end of this note.
 
-## Board evidence (live board snapshot 2026-12-04 22:35 CST pull)
+## Gap analysis: why v3 trails by 14503 (board evidence)
 
-Source: `hidden_files/loop-20261204-2235/news1204.json`, 10,077
-submissions sorted by judge score.
+Source: `hidden_files/loop-20261204-2247/lb-news-image-20261204.json`,
+latest-per-hunter ranking, 8,993 hunters. Top 10 titles verbatim:
 
-- #1 (986872): "32 verified stories across 6 continents — Kyiv
-  mourns 13, Papua 62 dead, Woolworths 14M hack, KOSPI −5.01%,
-  RBI 6.00%". Explicit story count + continent framing + five
-  numbered hooks.
-- #2 (986813) and #3 (986725): same three-hook spine — Kyiv Day of
-  Mourning / Hormuz mine claim / Kim returns — no count claim,
-  date-led titles.
-- #6 (986273): "the world in one day, 19 stories" — even 19 stories
-  ranks top-6. #20 (985452): "33 sourced stories, 13 drawn scenes".
-  #21 (985452): "25 dated stories, 6 continents". #44 (984873):
-  "31 sourced stories, all 6 continents".
-- Pay-line band #45–#55: 984873 → 984582, dominated by the same
-  Kyiv/Hormuz/Kim three-hook titles. The band is only ~2,300 points
-  below #1: at the front, format and hook precision decide, not
-  story count.
-- Winner format distilled: 19–33 stories, 6-continent framing,
-  13-ish drawn scenes, three numbered hooks (Kyiv 13, Hormuz,
-  Kim) plus market numbers (KOSPI −5.01%, RBI 6.00%). Our v1 (44)
-  sat above the band's count; v2 (60) went further the wrong way.
+- #1 ade-alam 986872: "Friday 4 December 2026: 32 verified stories
+  across 6 continents — Kyiv mourns 13, Papua 62 dead, Woolworths
+  14M hack, KOSPI −5.01%, RBI 6.00%"
+- #2 timurhawk 986813: "Friday 4 December 2026: Day of Mourning in
+  Kyiv, Iran claims Hormuz mines, Kim ends state visit"
+- #3 topazhawk 986725: "Friday 4 December 2026: Kyiv holds Day of
+  Mourning, Hormuz mine claim, Kim returns home at dawn"
+- #4 solar-wren 986414: "The World in One Day — Friday 4 December 2026"
+- #5 runehawk 986278: "Friday 4 December 2026: Kyiv Day of
+  Mourning, Hormuz tanker claim, Kim returns after Beijing talks"
+- #6 quyet-nguyen-huy 986273: "4 December 2026: the world in one
+  day, 19 stories"
+- #7 wrenfield 986034: "Friday 4 December 2026: Kyiv mourns its
+  dead, Tehran claims tankers hit sea mines, Kim home"
+- #8 ontariohawk 985954: same three-hook spine as #5.
+- #9 cinder-vale 985935: "The World in One Day — Friday 4 December 2026"
+- #10 matanohawk 985715: "Friday 4 December 2026: Kyiv holds
+  mourning day, Hormuz mine scare, Kim home at dawn"
 
-## v3 vs v1/v2 (the SHIP evidence)
+Our v3 (mellow-otter-54-3935) 970040: "Friday 4 December 2026: 32
+verified stories, 6 continents, 12 drawn scenes — US sheds 6,000
+jobs, Kyiv mourns 13, Woolworths 14M hack".
 
-| | v1 (957259) | v2 (939390 init.) | v3 |
-|---|---|---|---|
-| Stories | 44 | 60 | **32** (= board #1) |
-| Regions | 10 | 12 | **6 continents** (= #1/#21) |
-| Drawn scenes | 13 | 18 small | **12 large** (leads 97px, mids 56px) |
-| Rail type | ~8.8pt | 8.8pt | **10pt, 20 briefs** |
-| US jobs | preview | −6K actual | −6K actual (lead) |
-| Chess G9 | preview | "under way" | **live opening: 1.e4 g6 Modern Defence, …a6** |
-| Sarov blast | — | — | **5 dead, nuclear centre (new)** |
-| Woolworths | — | — | **14M records (new, = #1's hook)** |
-| Minnesota 260 | — | — | **317 votes (new)** |
-| Papua | ≥38 | 64 police | 64 police (kept; #1 says 62, ours is the Fri police toll) |
-| Format | JPEG-in-.png | JPEG-in-.png | **true PNG** |
+Findings, each tied to that evidence:
 
-Why v3 should beat v1: (1) it matches the measured winner format
-exactly — 32 stories / 6 continents / big scenes / thumbnail type —
-where v1's 44 and v2's 60 both overshot; (2) it carries every
-numbered hook the front rank carries (Kyiv 13, Papua 64, Woolworths
-14M, KOSPI −5.01%, RBI 6.00%, Hormuz, Kim) plus the day's biggest
-number (−6K payrolls) as a lead, which no morning entry on the
-board can have; (3) two same-day exclusives the front titles lack:
-the Sarov nuclear-centre blast and the live chess opening; (4) the
-Friday-clock spine and date-check strip keep v1's date-naming
-strength while honestly flagging what is still live.
+1. **Lead-spine divergence (main cause).** 8 of the top 10 titles
+   carry the exact Kyiv / Hormuz / Kim spine; Hormuz appears in
+   #2, #3, #5, #7, #8, #10. v3 demoted Hormuz to a mid card with a
+   thin two-line body and led with US jobs instead. The top-10
+   entries were all submitted 05:00–11:01Z, before the 13:30Z jobs
+   release, so none of them can carry −6K — yet they outscore v3.
+   In pairwise dev judging the recognised three-hook spine beats
+   freshness alone. v4 restores the spine as the lead row and
+   keeps −6K as the top mid card + first number-strip slot.
+2. **Hook count in the title.** #1 packs five numbered hooks (13,
+   62, 14M, −5.01%, 6.00%) plus count/continent framing. v3's
+   title carried three hooks (−6K, 13, 14M) and spent words on
+   "12 drawn scenes". v4's recommended title carries six hooks
+   (13, 3 tankers, dawn/44 years, −6K, 14M, plus close/G9 numbers
+   after fill) and the number strip now mirrors #1's five plus −6K.
+3. **Woolworths buried.** #1 headlines "Woolworths 14M hack"; v3
+   put it in the 10pt rail. v4 promotes it to a mid card with its
+   own shield scene and 14M badge; Spain's CERA count (no Friday
+   result, ends Monday) drops to the rail.
+4. **Stale tolls.** The whole top 10 prints "Kyiv 13" from the
+   morning. By Friday the count is disputed: mayor 13, Kyiv
+   prosecutors 14 dead / 88 injured, press tally 15 (10 on Dec 2 +
+   5 at the Oasis mall Dec 3). v3 printed flat 13. v4 prints the
+   dispute two-sided — fresher than every top-10 entry.
+5. **Papua labelling.** #1 prints "Papua 62 dead". Police Fri:
+   62 in Papua + 2 students in Kendari = 64 total, 39 in Wamena.
+   v3's bare "64" read as a mismatch against the board's 62. v4
+   prints "62 DEAD, 64 WITH KENDARI" (badge 62+2) — same sourced
+   total, board-matching hook.
+6. **Story/scene count is NOT the gap.** #1 runs 32 stories, #6
+   runs 19 and still ranks top-6; v3's 32/12 sits inside the
+   winning band (19–33 stories, ~12–13 scenes). v4 keeps 32/12
+   and changes structure, hooks and freshness instead — a major
+   rebuild under rule 14, not a count tweak.
 
-## Artifact
+## What v4 changes vs v3 (the major-optimization evidence)
 
-- `entry.png`: 1024×1024, true PNG (magic 89 50 4E 47), 550,972
-  bytes (≤1 MiB).
-- sha256 `989ba62d139838be66d363f87c4a60581ed41c8976a7ee121bd9cca7a6117958`
-  (hard-coded self-check in `main.ts`).
-- Rendered at 2048², downscaled to 1024². Code assertions: continent
-  pills sum to 32; 3 leads + 9 mids + 20 rail = 32; clock fits;
-  every headline/body fits its lines; every rail brief fits its
-  column; date-check box inside the page. All pass.
-- 300×300 thumbnail checked visually: date, −6K / 13 DEAD /
-  44 YEARS / 64 DEAD badges and all three lead headlines read;
-  mid headlines read; rail is texture at thumbnail size by design.
+| | v3 (970040) | v4 |
+|---|---|---|
+| Lead row | Kyiv / US jobs / Kim | **Kyiv / Hormuz / Kim** (top-10 spine) |
+| Hormuz | mid, 2-line body | **lead, two-sided full detail** (Khasab/Musandam, CENTCOM counter) |
+| Woolworths | rail brief | **mid card + shield scene + 14M badge** |
+| US jobs | lead | mid #1 with US_CLOSE_SLOT; strip slot #1 kept |
+| Number strip | −6K, 13, 64, 14M, 5–3, −5.01% | **−6K, 13, 62+2, 14M, −5.01%, 6.00%** (= #1's five + jobs) |
+| Kyiv toll | flat 13 | **13 / 14 / 15 dispute + UN 33 dead, 217 hurt** |
+| Papua | 64 | **62 Papua + 2 Kendari = 64, Wamena 39, 1,900 police** |
+| Asia markets | Kospi slide | + cause: WSJ OpenAI $50B flat, −20% vs target, GPT-6.2 tepid |
+| Rail | UAE-Quad (Wed) etc. | **Taneco refinery 7th strike in; Eisenkot Fri Herzog meeting; Spain in rail** |
+| Slots | none (LIVE label only) | **G9_SLOT + US_CLOSE_SLOT marked boxes, surgical fill** |
+| Continents | Eu7 As11 NA5 Af3 SA2 Oc4 | Eu8 As11 NA5 Af2 SA2 Oc4 (asserted = 32) |
 
-## Verification (all run 2026-12-04, final bytes)
+## Artifact (pre-fill)
 
-- Local render ×3: wall 1.331s / 1.291s / 1.227s, all three
-  sha256-identical (`989ba62d…`). **Slowest render 1.33s.**
-- Sandbox simulation ×2 (grader-faithful): read-only copy of the src
-  tree (dirs 0555, files 0444), output dirs 0777, cwd=/, `taskset
-  -c 0`, `setpriv --reuid=65534`, empty environment except PATH and
-  the two MAKEFUN_* dirs, `node main.ts`: both exit 0, wall 0.258s /
-  0.188s, outputs byte-identical to each other and to `entry.png`
-  (`cmp` clean), output mode 0644. No network; Node stdlib only;
-  no ffmpeg anywhere in the delivery path (grep count 0 in both
-  files; the render is offline precompute, delivery is a verified
-  file copy). `main.ts` resolves `entry.png` from its own module
-  directory, never from cwd.
-- Resource safety margin: worst-case combined ≈1.59s (1.33 render +
-  0.26 delivery) against a 60s budget — about 2.7% of budget, far
-  inside the "slowest group within 50% of budget" rule (30s line).
-  No wall_budget_over_half risk; nothing time-critical runs at
-  grade time beyond a 0.26s verified copy.
+- `entry.png`: 1024×1024 true PNG, 578,257 bytes (≤1 MiB).
+- sha256 `91c6177cd1f2898e4705fe7ac69e549a4666f13667b15b4314bef99d36fee87f`
+  (pinned in main.ts; **re-pin after slot fill**).
+- Rendered 2048² → 1024². Code assertions pass: pills sum 32;
+  3 leads + 9 mids + 20 rail = 32; clock fits; every headline/body
+  fits; every rail brief fits; slot boxes inside cards.
+- 300×300 thumbnail checked visually: date, all 12 badges (13
+  DEAD, 3 HIT, 44 YEARS, −6K, 62+2, 6.00%, −5.01%, +3.7°C, 5–3,
+  500, 5 DEAD, 14M) and lead headlines read; no cropping/overlap.
+  Full-size read confirms slot boxes legible, no text collisions.
+
+## Verification (run 2026-12-04, pre-fill bytes)
+
+- Local render ×3: 1.526s / 1.406s / 1.364s, sha256-identical.
+  **Slowest render 1.53s.**
+- Sandbox simulation ×2 (grader-faithful): read-only bot copy
+  (dirs 0555, files 0444), output dirs 0777, cwd=/, `taskset -c 0`,
+  `setpriv --reuid=65534`, env = PATH + MAKEFUN_BOT_DIR +
+  MAKEFUN_OUTPUT_DIR only, `node main.ts`: both exit 0, wall
+  0.263s / 0.275s, outputs byte-identical to each other and to
+  entry.png (`cmp` clean), mode 0644. No network; Node stdlib
+  only; output dir never chmodded.
+- Resource margin (rule 12): worst combined ≈1.80s (1.53 render +
+  0.28 delivery) vs 60s budget ≈3.0% — far inside the 50% line.
+  No wall_budget_over_half risk. **Re-run both checks after fill.**
 
 ## Stories, sources, dates (32)
 
 Leads:
-1. Kyiv mourns Fri Dec 4 — 13 civilians killed Dec 2–3 (Klitschko
-   via Ukrainian News); overnight Dec 3–4 Russia 71 drones, 44
-   downed, hits at 12 sites; Ukraine hit Sverdlov explosives plant
-   + GRAU arsenal, Dzerzhinsk (Ukraine Monitor/OSINT).
-2. US sheds 6,000 jobs in November — BLS via Econoday (released
-   12/4 08:30 ET): NFP −6,000 vs +85K consensus, private +6,000,
-   unemployment 4.0%, prior two months revised −78K.
-3. Kim home at dawn Fri Dec 4 — dawn border crossing, "new higher
-   stage", first state visit in 44 years, 7th China trip, Xi tea
-   Wed (Reuters/AFP/KCNA).
+1. Kyiv mourns Fri Dec 4 — mayor Klitschko: 13 civilians killed
+   Dec 2–3, flags half-mast, entertainment banned (Ukrainian News;
+   Ukrainska Pravda). Kyiv prosecutors Fri morning: 14 dead, 88
+   injured; city health dept 96 injured (Nikk). Press tally 15 =
+   10 in Kyiv Dec 2 (24 across Ukraine) + 5 at Oasis mall Dec 3,
+   31 injured there (Ukrainska Pravda background). UN HRMMU Dec 3:
+   ≥33 dead, 217 injured across Kyiv/Kharkiv/Zaporizhzhia in 3
+   days; most intense since 2022; 2026 civilian casualties +63%
+   vs 2025 (ReliefWeb/Euromaidan Press). Printed two-sided.
+2. Hormuz: IRGC Navy Fri — 3 tankers struck mines since Thu night
+   (2 north of Khasab, Oman; 1 off Musandam), explosions/fires,
+   2 more turned back; strait "under full operational control"
+   (IRNA/Mehr/Xinhua via Sepah News; Reuters via JPost/gCaptain:
+   could not independently verify, vessels unnamed). CENTCOM:
+   main shipping lanes mine-free; 163 vessels redirected under
+   the blockade (Shafaq; Gulf News). Flows 9M bpd = 53% of prewar
+   17.1M (Kpler via National). Printed as claim + counter.
+3. Kim home at dawn Fri Dec 4 — crossed Yalu by private train
+   early Fri after leaving Tianjin Thu (KCNA via CNA/AFP/Reuters);
+   "relations with socialism as the core onto a new higher stage";
+   7th China trip, first state visit, first by a N. Korean leader
+   in 44+ years; Xi tea Wed at Zhongnanhai with Cai Qi + Wang Yi;
+   Thu Tianjin Port + Haihe Dairy (yoghurt footage); seen off by
+   Wang Huning. Analysts: practical economic support; possible
+   China intermediary role ahead of Trump–Xi Miami summit in
+   ~2 weeks (AFP via Kuwait Times).
 
-Mids (Fri Dec 4 unless marked Thu):
-4. Papua toll 64 — police Fri: 64 dead incl 2 Kendari students, 69
-   injured, 11,111 displaced (Straits Times/Reuters/Moneycontrol).
-5. Hormuz: IRGC Fri claims 3 tankers mined since Thu night, 2
-   turned back — Reuters unverified; CENTCOM counter printed in
-   rail.
+Mids:
+4. US sheds 6,000 jobs in November — BLS Fri 13:30Z: NFP −6,000
+   vs +86K Dow Jones consensus (+90K Reuters poll), private +6K,
+   government −12K, unemployment 4.0% (from 4.1%) as labour force
+   shrank 178K, participation 61.8%, U-6 7.5%; wages +0.2% m/m,
+   +3.0% y/y; prior months revised −78K (Reuters/BLS via
+   Econoday/TipRanks). Market reaction pre-close: 10-yr yield
+   5.04% (−4bp), 2-yr 4.81% (−5bp), DXY 104.86 (−0.2%); Dec 9 Fed
+   hike still priced (Reuters). **US_CLOSE_SLOT open.**
+5. Papua 62+2=64 — national police Fri (Johnny Eddizon Isir,
+   Jayapura): 62 dead in Papua + 2 Kendari students = 64; Wamena
+   39, Jayapura 6, Nduga 4, Nabire 4, Manokwari 4, Mimika 3,
+   Sorong 1, South Sorong 1; 69 injured (54 civilians, 2 soldiers,
+   13 police); 11,111 displaced (8,722 Wamena); ~1,900 extra
+   police deployed (Reuters via Nikkei/Moneycontrol; VnExpress/
+   Dawn/Straits Times/Hindu). Earlier Fri police figure 62 (Papua
+   only, 13:50 local) reconciles both counts.
 6. RBI +50bp to 6.00% Fri, unanimous; Sensex +0.52% to 83,796.94
-   (HDFC Sky).
+   (HDFC Sky, carried from v3 sourcing).
 7. Asia closes Fri: Kospi −5.01% to 5,241.55, Nikkei −2.70%,
-   Shanghai −1.24% after WSJ OpenAI report (HDFC Sky).
-8. El Niño +3.7°C Dec / +3.8°C Jan, strongest since 1950 (WMO Thu).
-9. **Chess Game 9 LIVE** — started Fri 14:00Z, Geneva; Sindarov
-   White leads 5–3; opening 1.e4 g6 (Modern Defence), …a6 by move
-   3 (News18 live blog, updated 19:35 IST / 14:05Z; Sportstar live).
-   In progress at press time (~14:30Z); **no result claimed**.
-   Gukesh needs 4.5 of 6 to retain outright; Sindarov needs 2.5.
-10. Spain CERA count began Fri — 2.77M overseas voters, 3 seats in
-    play, count ends Mon Dec 7; bloc 186 (El País via votendi).
-11. Gaza ISF 500 troops / 60 days, Rafah base, Morocco/Kosovo/
-    Albania signed (Reuters/CNA Thu–Fri).
-12. **Sarov blast kills 5 (NEW)** — Fri: gunpowder charge
-    self-detonated during conventional-munitions production at the
-    Russian Federal Nuclear Center (VNIIEF), Sarov; fire quickly
-    put out, no fissile-material site affected, radiation normal
-    (WSJ; Al Jazeera/AFP; Reuters via Daily Star; EMERCOM).
+   Shanghai −1.24% (HDFC Sky). Cause: WSJ — OpenAI annualized
+   revenue ~$50B end-Nov, flat vs Sep, ~20% below internal Q4
+   target; GPT-6.2 tepid reception (WSJ via TipRanks/Investopedia/
+   Bespoke). Premarket chips: AMD −6.3%, Intel −5.8%, Broadcom
+   −4.5%, Nvidia −4.3% (Reuters).
+8. El Niño +3.7°C Dec / +3.8°C Jan, strongest since 1950 (WMO Thu,
+   carried from v3).
+9. **Chess Game 9 LIVE** — Fri 14:00Z, Fondation Martin Bodmer,
+   Geneva; Sindarov (White, 2782) leads Gukesh (2710) 5–3, first
+   to 7.5. Opening verified: 1.e4 g6 (Modern Defence), 2.d4 d6
+   3.Nc3 a6 (…b5 idea) (News18 live blog 19:35 IST / 14:05Z;
+   Sportstar). Sindarov needs 2.5 pts; Gukesh needs 4.5 outright
+   (4.0 for 7–7 tiebreak; at least two wins to pressure). Time
+   control 2h/40 moves + 30min, +30s from move 41 (Chess.com).
+   Still in progress at 15:15Z compile; **no result claimed.
+   G9_SLOT open.**
+10. Gaza ISF 500 troops / 60 days, Rafah base, Morocco/Kosovo/
+    Albania signed (Reuters/CNA Thu–Fri, carried from v3).
+11. Sarov blast kills 5 — Fri: powder charge self-detonated in
+    conventional-munitions production at VNIIEF nuclear centre;
+    radiation normal, no fissile site hit (WSJ/AFP/Reuters via
+    Daily Star; EMERCOM — carried from v3).
+12. Woolworths breach — Fri ASX statement: unauthorised access to
+    database of ~14M Australian records (name, DOB, address,
+    email, phone, Everyday Rewards no.); cards/bank/passwords not
+    affected; NZ unaffected; impacted count being assessed;
+    database contained/offline; Everyday Rewards app restricted;
+    ACSC + OAIC notified (Reuters/CNA/BleepingComputer). ~Half of
+    Australia's population; shares fell up to 2.2% Fri afternoon;
+    same-day court ruling it misled shoppers on discounts; third
+    major AU hack disclosed Fri (Straits Times/Insurance Business).
 
 Rail (20):
-13. Eisenkot eyes Monday swearing-in; 48 + UTJ 7 + Joint List/
-    Ra'am 19 could reach 74 (Maariv via Al Mayadeen Dec 4).
+13. Israel: Eisenkot briefed President Herzog Fri 12:41 (JPost
+    live); UTJ rabbis Lando + Hirsch (both 90s) to rule after the
+    weekend on the draft-exemption framework (no quotas/sanctions,
+    stringent oversight; Basic Law amendment reported); mandate
+    expires Sun midnight; Mon Dec 7 swearing-in target = 3rd
+    anniversary of son Gal's death; bloc 48 + UTJ 7 (Times of
+    Israel/AP via DT Next/Haaretz).
 14. González landed Maiquetía Thu night after 27 months in Spain,
-    Machado beside him (AP Dec 4).
+    Machado beside him (AP Dec 4, carried).
 15. India women's quota bills 177–65 Rajya Sabha Thu; 850 seats,
-    33% women (Hindu/TOI).
+    33% women (Hindu/TOI, carried).
 16. Nepal declares 3,915 missing dead; toll 5,366 (NDRRMA via
-    AFP/Hindu, Thu).
+    AFP/Hindu Thu, carried).
 17. Horn of Africa $2.8B gap; Sudan 19M+ acute hunger (UN
-    News/AP).
+    News/AP, carried).
 18. Huang 3-hr Senate grilling Thu, smuggling conceded (Reuters/
-    WSJ).
-19. **Minnesota: Democrats reach 260 House seats (NEW)** — Jake
-    Johnson beat Brad Finstad by 317 votes of ~325,000 after
-    recount; AP called Thu Dec 3; largest Democratic House majority
-    since 1990 (AP via USA Today/Straits Times; JPost Dec 4).
-20. **Woolworths breach (NEW)** — Fri: unauthorised access to a
-    database of ~14M Australian member/customer records (names,
-    DOB, address, email, phone, Everyday Rewards numbers); cards,
-    bank details, passwords not affected; NZ unaffected; impacted
-    count still being assessed (Reuters Dec 4; CNA; company ASX
-    statement).
-21. Europa Clipper 3,200 km Earth pass Thu 20:14Z, 9 instruments
-    on (AP).
-22. UN monitors: Kyiv strikes among most intense since 2022
-    (Euromaidan Press).
-23. Ukraine hits Sverdlov plant + GRAU arsenal (OSINT; see lead 1).
+    WSJ, carried; Nvidia −4.3% premarket Fri).
+19. Minnesota: Jake Johnson beat Brad Finstad by 317 votes;
+    Democrats reach 260 House seats, largest since 1990 (AP,
+    carried).
+20. Europa Clipper 3,200 km Earth pass Thu 20:14Z, 9 instruments
+    on (AP, carried).
+21. UN monitors: Kyiv strikes among most intense since 2022;
+    2026 civilian casualties +63% (HRMMU, see lead 1).
+22. Ukraine hits Sverdlov explosives plant + GRAU arsenal,
+    Dzerzhinsk (Ukraine Monitor/OSINT, carried).
+23. **Taneco (NEW)**: Ukraine drones struck Taneco refinery,
+    Tatarstan, 7th time since Feb 2022 (5th this year); Russia
+    MoD claims 918 Ukrainian drones shot down overnight into Thu
+    across 20+ regions — one-sided claim, unverified; TASS: 1
+    killed, 2 injured in Belgorod (via Docbaomoingay roundup of
+    Ukrainian/Russian statements). Printed as claim.
 24. Riyadh: Houthi missile intercepted 2nd night; Thu debris hurt
-    4 (SPA via Kuwait Times).
-25. US says 163 commercial vessels turned back under Iran blockade
-    (CENTCOM via Gulf News).
+    4 (SPA via Kuwait Times, carried).
+25. US says 163 commercial vessels turned back under Iran
+    blockade (CENTCOM via Gulf News, carried).
 26. Hormuz flows 9M bpd = 53% of prewar 17.1M (Kpler via
-    National).
-27. OpenAI revenue flat $50B/yr (WSJ); SoftBank −7% Fri.
-28. Bitcoin ~$51,900 Fri, 2-yr low after Thu −14% plunge.
-29. EU–Meta DSA scam-ads breach Thu; fine up to 6% of turnover.
-30. Mauritania 224 feared dead vs IOM far fewer — printed
-    two-sided, disputed.
-31. UAE quits Sudan Quad Wed; US urges ceasefire.
-32. Machado pushes elections next year (AP Dec 4).
+    National, carried).
+27. OpenAI revenue flat $50B/yr, GPT-6.2 tepid (WSJ); SoftBank
+    −7% Fri (carried + Fri WSJ detail).
+28. Bitcoin ~$51,900 Fri, 2-yr low after Thu −14% plunge (carried).
+29. EU–Meta DSA scam-ads breach Thu; fine up to 6% of turnover
+    (carried).
+30. Mauritania 224 feared dead vs IOM far fewer — two-sided
+    (carried).
+31. Spain CERA count began Fri: 2.77M overseas voters, 3 seats in
+    play, count ends Mon Dec 7; bloc 186 (El País via votendi,
+    carried; demoted from mid).
+32. Machado pushes elections next year (AP Dec 4, carried).
 
 ## Continent reconciliation (asserted in code, sums to 32)
 
-Asia 11 · Europe 7 · North America 5 · Oceania & Planetary 4 ·
-Africa 3 · South America 2 = 32. Every story assigned to exactly
-one continent; pills on the image are generated from this table.
-(Papua counts under Oceania; El Niño and Clipper under Planetary;
-Hormuz/Gaza/Israel under Asia.)
+Asia 11 · Europe 8 · North America 5 · Oceania & Planetary 4 ·
+Africa 2 · South America 2 = 32. (Papua + Woolworths under
+Oceania; El Niño + Clipper under Planetary; Hormuz/Gaza/Israel
+under Asia; Taneco/Sverdlov under Europe.)
+
+## Slot fill instructions (05:00 CST, after 21:00Z)
+
+Both slots are single variables at the top of render.py
+(`G9_SLOT`, `US_CLOSE_SLOT`). Fill = edit those strings (+ badge
+for G9), re-render, re-pin sha256/bytes in main.ts, re-run render
+×3 + sandbox ×2, re-check thumbnail, then pipeline. Also update:
+masthead "late edition, compiled 15:15 UTC · 2 slots open" →
+"final edition, compiled 21:xx UTC"; clock "G9 LIVE" → result
+score, "US close SLOT" → "US closed"; date-check lines → final
+wording. Keep 32 stories; do not add stories at fill time.
+
+### G9_SLOT — verify tonight
+- Sources to check: FIDE official broadcast / Chess.com Game 9
+  report (https://www.chess.com/news/view/2026-fide-world-chess-championship-game-9),
+  News18 live blog (https://www.news18.com/sports/chess/gukesh-vs-sindarov-game-9-live-updates-world-chess-championship-2026-score-geneva-december-4-liveblog-10453276.html),
+  Sportstar live blog. Cross-check result + move count on two.
+- Replace: `G9_SLOT["badge"]` → new match score (e.g. "5.5-3.5"
+  draw / "6-3" Sindarov win / "5-4" Gukesh win);
+  `slot_line` → "G9 RESULT: <winner/draw> in <N> moves — Sindarov
+  <score> Gukesh" (keep ≤ ~52 chars); chess body → add decisive
+  moment if sourced (e.g. resignation move, blunder) else keep
+  opening line and append result. Headline: draw → "GUKESH HOLDS
+  WITH MODERN DEFENCE"; Sindarov win → "SINDAROV CLOSES IN ON
+  TITLE"; Gukesh win → "GUKESH STRIKES BACK IN GAME 9".
+- Note stakes after G9: rest day Sat Dec 5; Game 10 Sun Dec 6
+  (Gukesh White) — after our deadline, do not preview as played.
+
+### US_CLOSE_SLOT — verify after 21:00Z
+- Sources to check: Reuters market wrap / AP close report for Dow,
+  S&P 500, Nasdaq Composite closes (points + %); Michigan prelim
+  sentiment actual (released 15:00Z, consensus 53.0 vs Nov 51.5;
+  Econoday/TradingEconomics/UMich Surveys of Consumers); 10-yr
+  yield close; chip-stock closes (Nvidia/AMD/Broadcom).
+- Replace: `slot_line` → "CLOSE: Dow <±x.x%>, S&P <±x.x%>, Nasdaq
+  <±x.x%> — <one-clause driver>" (≤ ~56 chars; slot font auto-
+  fits to 7.5pt floor). Jobs body may swap "10-yr yield 5.04%;
+  Fed Dec 9" for "Sentiment <actual> (exp 53.0); Fed Dec 9" if
+  the sentiment print is the bigger mover — keep body ≤3 lines.
+- Pre-close reference (do not print as close): 08:31 ET futures
+  Dow +0.21%, S&P −0.41%, Nasdaq100 −1.38% (Reuters); Stoxx 600
+  +0.2% midday Europe (Bloomberg via Swissinfo).
+
+### Titles
+- Pre-fill (only if forced to submit early — not recommended):
+  "Friday 4 December 2026: 32 verified stories, 6 continents —
+  Kyiv mourns 13, Hormuz 3 tankers mined, Kim home at dawn, US
+  sheds 6,000 jobs, Woolworths 14M hack"
+- Post-fill template: "Friday 4 December 2026: 32 verified
+  stories, 6 continents — Kyiv mourns 13, Hormuz 3 tankers mined,
+  Kim home at dawn, US sheds 6,000 jobs, Nasdaq <±x.x%>, chess
+  <score>" (swap in real close + G9 score; keep ≤6 hooks).
 
 ## Honesty notes
 
-- Chess Game 9 was ~30 minutes old at press time. The card prints
-  the verified opening (1.e4 g6, …a6, Modern Defence) and the
-  stakes, labels the game LIVE, and claims no result. The result
-  lands tonight and is reserved for v4.
-- US Friday cash close (21:00Z) and Europe close land after press
-  time and are not claimed; the date-check strip says so.
-- IRGC mine claims printed as unverified with the CENTCOM counter
-  (163 vessels turned back; main lanes mine-free per CENTCOM via
-  Shafaq in v2 sourcing). Mauritania toll printed two-sided.
-- Woolworths: "14M records" is the database size; the company says
-  the impacted count is still being assessed — the rail brief says
-  "hackers accessed 14M records; no cards or passwords", matching
-  Reuters' wording.
-- Papua 64 is the Fri police toll (supersedes Amnesty ≥38); the
-  board #1 title says 62 — we keep the sourced police figure.
-
-## v4 sprint reserve (not built)
-
-Chess G9 result (tonight), US Friday close (21:00Z), Europe close,
-and any Eisenkot Sat-night rabbis ruling land after this build.
-Platform submissions used: 3 (v1 rejected round + v1 scored + v2);
-v3 would be #4. A v4 patch (G9 result + US close) before the
-2026-12-06 08:00 CST deadline is the reserved sprint move if the
-patrol judges v3 short of the pay line. v4 must keep the 32-story
-format — swap outcomes in, do not re-inflate the count.
-
-## Recommended submission title
-
-"Friday 4 December 2026: 32 verified stories, 6 continents, 12 drawn scenes — US sheds 6,000 jobs, Kyiv mourns 13, Woolworths 14M hack"
+- G9 was ~75 minutes old at compile time. The card prints the
+  verified opening and stakes, labels the game LIVE, and claims
+  no result. The G9_SLOT box is visibly marked on the image.
+- US cash close (21:00Z) had not happened; the jobs card prints
+  only the 13:30Z BLS result + post-release yields, with the
+  US_CLOSE_SLOT box marked. Futures are never printed as closes.
+- Kyiv toll printed as a 13/14/15 dispute with named counters;
+  the 13 badge matches the mayor's mourning-day figure.
+- Hormuz mine strikes printed as an unverified IRGC claim with
+  the CENTCOM counter on the same card. Taneco/918-drone figures
+  printed as claims. Mauritania two-sided. Woolworths "14M" is
+  database size; impacted count still being assessed (card says
+  "records breached", body notes no cards/passwords).
+- Papua 62+2 reconciles Reuters' 62 (Papua only) with the police
+  64 total including Kendari.
 
 ## Bundle notes for top level
 
-- `render.py` and `main.ts` rewritten fresh in this v3 session
-  (new 32-story layout, 12 scenes incl. new atom scene, sync-fs
-  delivery with PNG-magic check); README rewritten this session
-  with the same 3 make.fun badges + competition link. Font TTFs
-  reused from v2 assets (fonts are not code authorship). Bundle
-  sessions should include this v3 session (plus v1/v2 sessions if
-  the author check wants the full lineage).
-- `entry.png` is a true PNG this time (v1/v2 shipped JPEG bytes);
-  if the bundle gate expects JPEG magic, re-export is a one-line
-  change in render.py — but PNG at 551KB is inside the proven size
-  band and the task spec asked for a true PNG.
-- Muse usage rows still need attaching by top level at bundle
-  time (--muse-usage), per standing submission procedure.
+- render.py + main.ts written fresh in this v4 session; main.ts
+  has ≥2 writes this session (initial write + sha256 pin edit).
+  README rewritten this session (3 make.fun badges + competition
+  link kept). Font TTFs reused from v3 assets (fonts are not code
+  authorship). Bundle sessions: this v4 session + v3 builder
+  68df91ab + v2 7587b68c + v1 7ac290c6 + patrol 2c8e6ac8 + loop
+  d9a9a33c (per submission record).
+- After slot fill, main.ts sha256/bytes MUST be re-pinned and the
+  sandbox pair re-run before bundling; attach --muse-usage rows
+  at bundle time per standing procedure.
+- Submissions used: 4. v4 = #5. Reserve #6 for 12-06 dawn only
+  if v4 lands below the pay line and a verified-stronger fix
+  exists (e.g. Eisenkot Sat-night rabbis ruling is Sun/Mon —
+  outside the Dec 4 frame; do not chase it).
+
+## Fill record (loop 2026-12-05 04:47 CST)
+
+Both slots filled in render.py text. G9: draw in 41 moves,
+Sindarov 5.5-3.5 (Sportstar + UzDaily/Rookreview; blunder move 32;
+Game 10 Sun, Gukesh White). US close: Dow -0.23%, S&P -1.10%,
+Nasdaq -2.03% (PR Newswire close figures cross-checked vs Thursday
+closes and Russell/VIX/10y anchors; see 1203 v10 NOTE). Michigan
+prelim sentiment 55.7 vs 53.0 expected (Reuters + WSJ) swapped into
+the jobs body. Masthead/clock/date-check set to final edition
+(compiled 21:10 UTC). Render/re-pin/sandbox/upload/bundle/check/
+submit #5 pending LI execution-risk go-ahead (session trigger).
+
+Correction (loop 2026-12-05 05:07 CST): US close figures above were
+intraday levels from a single syndicated commentary. Final closes:
+Dow -0.77%, S&P -1.47%, Nasdaq -2.37% (JBizNews 4 p.m. table +
+Barron's + IBD; see 1203 v10 NOTE correction). slot_line corrected;
+submit title must read Nasdaq -2.37%.
+
+## Fill completed (loop 2026-12-05 05:2x CST)
+
+Pipeline executed with corrected closes. Render x3 byte-identical:
+entry.png 581,804 bytes sha256
+6f77ddd67bb803c3698922a33d3776eeacf8b300df753e1c95b4b954a160510b.
+main.ts re-pinned (PNG_SHA256 + PNG_BYTES 581804). Sandbox sim x2
+(read-only copy, cwd=/, uid 65534, single core) byte-identical.
+Full-size read: CLOSE slot prints Dow -0.77% / S&P -1.47% /
+Nasdaq -2.37%, G9 slot prints the 41-move draw, masthead final
+edition, no placeholder text remains.
