@@ -8,8 +8,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const EXPECTED_SHA256 =
-  "45b60a482bb9f1525ed5cd0f3bac60a5f1d2b8f7e8aa8fd389a3a7982e1bc124";
-const EXPECTED_BYTES = 330680;
+  "9907623e55b5bc7126e6e183f3b5c3b747924cac93d7dd62d193e78eefe86ab3";
+const EXPECTED_BYTES = 354651;
 
 function digest(buf: Buffer): string {
   return createHash("sha256").update(buf).digest("hex");
