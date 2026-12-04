@@ -3,7 +3,7 @@
 // grader's output directory, verifying its sha256 before and after the copy
 // so a truncated or altered artifact can never slip through silently.
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, readFile, chmod } from "node:fs/promises";
+import { mkdir, readFile, writeFile, chmod } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,9 +34,11 @@ async function main(): Promise<void> {
     throw new Error("entry.png does not start with JPEG magic bytes");
   }
 
+  // The grader's /output is a root-owned mount (mode 0777): creating it is
+  // a no-op when it exists, but chmod on it would fail with EPERM for the
+  // program's user, so only the file we write gets its mode set.
   await mkdir(outDir, { recursive: true });
-  await chmod(outDir, 0o755);
-  await copyFile(source, target);
+  await writeFile(target, bytes);
   await chmod(target, 0o644);
 
   const written = await readFile(target);
