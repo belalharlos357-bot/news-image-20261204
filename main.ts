@@ -1,0 +1,52 @@
+// news-image-20261204 entrypoint.
+// Delivers the pre-rendered entry.png (drawn by render.py with PIL) into the
+// grader's output directory, verifying its sha256 before and after the copy
+// so a truncated or altered artifact can never slip through silently.
+import { createHash } from "node:crypto";
+import { copyFile, mkdir, readFile, chmod } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const EXPECTED_SHA256 =
+  "45b60a482bb9f1525ed5cd0f3bac60a5f1d2b8f7e8aa8fd389a3a7982e1bc124";
+const EXPECTED_BYTES = 330680;
+
+function digest(buf: Buffer): string {
+  return createHash("sha256").update(buf).digest("hex");
+}
+
+async function main(): Promise<void> {
+  const botDir = process.env.MAKEFUN_BOT_DIR ?? dirname(fileURLToPath(import.meta.url));
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? join(botDir, "out");
+  const source = join(botDir, "entry.png");
+  const target = join(outDir, "entry.png");
+
+  const bytes = await readFile(source);
+  if (bytes.length !== EXPECTED_BYTES) {
+    throw new Error(`entry.png size ${bytes.length} != expected ${EXPECTED_BYTES}`);
+  }
+  const before = digest(bytes);
+  if (before !== EXPECTED_SHA256) {
+    throw new Error(`entry.png sha256 ${before} != expected ${EXPECTED_SHA256}`);
+  }
+  // JPEG magic: the gate reads the format from the first bytes.
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+    throw new Error("entry.png does not start with JPEG magic bytes");
+  }
+
+  await mkdir(outDir, { recursive: true });
+  await chmod(outDir, 0o755);
+  await copyFile(source, target);
+  await chmod(target, 0o644);
+
+  const written = await readFile(target);
+  if (digest(written) !== EXPECTED_SHA256) {
+    throw new Error("written entry.png failed post-copy sha256 check");
+  }
+  console.log(`entry.png delivered: ${written.length} bytes, sha256 ${EXPECTED_SHA256}`);
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});
