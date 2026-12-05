@@ -1,12 +1,12 @@
-// news-image-20261204 v4 entrypoint.
+// news-image-20261204 v5 entrypoint.
 //
-// Hands the pre-rendered entry.png (drawn offline by render.py) to the
-// grader's output directory. Everything is synchronous Node stdlib:
-// the source file is located from this module's own directory (never
-// the process cwd), checked for exact size, PNG magic and sha256
-// before copying, then the written copy is read back and checked
-// again so a damaged artifact fails loudly instead of scoring badly.
-// The output directory is never chmodded: in the grader it is a
+// Delivers the pre-rendered entry.png (drawn offline by render.py)
+// to the grader output directory. Pure synchronous Node stdlib: the
+// artifact is located from this module's own directory (never the
+// process cwd), verified for exact size, PNG magic and sha256, then
+// the written copy is read back and verified again so a damaged
+// artifact fails loudly instead of scoring badly. The output
+// directory itself is never chmodded: in the grader it is a
 // root-owned 0777 mount and chmod from uid 65534 raises EPERM (the
 // v1 round-1 rejection). Only the file we create gets mode 0644.
 import { createHash } from "node:crypto";
@@ -15,8 +15,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PNG_SHA256 =
-  "6f77ddd67bb803c3698922a33d3776eeacf8b300df753e1c95b4b954a160510b";
-const PNG_BYTES = 581804;
+  "a3852785842c37c8d48de5ac3265007c0448017b497908c6d1e3e26c86c26c13";
+const PNG_BYTES = 517376;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 function sha256Hex(data: Buffer): string {
